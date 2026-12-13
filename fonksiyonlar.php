@@ -98,3 +98,68 @@ function e(string $metin): string
 {
     return htmlspecialchars($metin, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+
+// ---------- Görevler ----------
+
+const ONCELIKLER = ['dusuk' => 'Düşük', 'orta' => 'Orta', 'yuksek' => 'Yüksek'];
+const DURUMLAR = ['bekliyor' => 'Bekliyor', 'yapiliyor' => 'Yapılıyor', 'tamamlandi' => 'Tamamlandı'];
+
+// Formdan gelen görevi kontrol eder: [görev, hata mesajları] döndürür.
+function gorev_dogrula(array $girdi): array
+{
+    $gorev = [
+        'baslik' => metin_al($girdi, 'baslik'),
+        'son_tarih' => metin_al($girdi, 'son_tarih'),
+        'oncelik' => metin_al($girdi, 'oncelik'),
+        'durum' => metin_al($girdi, 'durum'),
+    ];
+    $hatalar = [];
+
+    if ($gorev['baslik'] === '') {
+        $hatalar[] = 'Başlık boş bırakılamaz.';
+    } elseif (!mb_check_encoding($gorev['baslik'], 'UTF-8') || mb_strlen($gorev['baslik'], 'UTF-8') > 100) {
+        $hatalar[] = 'Başlık en çok 100 karakter olabilir ve geçerli metin içermelidir.';
+    }
+
+    // 2026-02-30 gibi tarihleri PHP 2 Mart'a çevirir; geri yazıp karşılaştırınca yakalanır.
+    $tarih = DateTime::createFromFormat('Y-m-d', $gorev['son_tarih']);
+    if ($tarih === false || $tarih->format('Y-m-d') !== $gorev['son_tarih']) {
+        $hatalar[] = 'Son tarih için geçerli bir tarih seçin.';
+    }
+    if (!isset(ONCELIKLER[$gorev['oncelik']])) {
+        $hatalar[] = 'Öncelik listeden seçilmelidir.';
+    }
+    if (!isset(DURUMLAR[$gorev['durum']])) {
+        $hatalar[] = 'Durum listeden seçilmelidir.';
+    }
+    return [$gorev, $hatalar];
+}
+
+// Kimliği verilen görevin listedeki yerini bulur.
+function gorev_yeri(array $gorevler, string $id): int
+{
+    foreach ($gorevler as $yer => $gorev) {
+        if ($gorev['id'] === $id) {
+            return $yer;
+        }
+    }
+    throw new RuntimeException('Görev bulunamadı. Silinmiş olabilir.');
+}
+
+// Hatalı gönderilen form bilgisini, formda yeniden göstermek için verir.
+function eski_form_al(): ?array
+{
+    $form = $_SESSION['eski_form'] ?? null;
+    unset($_SESSION['eski_form']);
+    return $form;
+}
+
+// <select> içindeki seçenekleri yazar.
+function secenekler(array $liste, string $secili): string
+{
+    $html = '';
+    foreach ($liste as $deger => $ad) {
+        $html .= '<option value="' . e($deger) . '"' . ($deger === $secili ? ' selected' : '') . '>' . e($ad) . '</option>';
+    }
+    return $html;
+}
