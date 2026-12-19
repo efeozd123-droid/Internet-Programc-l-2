@@ -14,7 +14,8 @@ session_start();
 function json_coz($metin): array
 {
     $veri = json_decode((string) $metin, true);
-    if (!is_array($veri) || !array_is_list($veri)) {
+    // array_is_list PHP 8.1 ister; eski XAMPP sürümlerinde de çalışsın diye elle kontrol edilir.
+    if (!is_array($veri) || array_values($veri) !== $veri) {
         throw new RuntimeException('Veri dosyası okunamadı veya bozuk. Mevcut veriler değiştirilmedi.');
     }
     return $veri;

@@ -12,7 +12,7 @@
 
 ## Çalıştırma
 
-Framework veya veritabanı kurulumu gerekmez. PHP 8.1 veya üstü yeterlidir.
+Framework veya veritabanı kurulumu gerekmez. PHP 7.4 veya üstü yeterlidir.
 
 ### XAMPP
 
